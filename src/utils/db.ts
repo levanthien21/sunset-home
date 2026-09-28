@@ -15,7 +15,25 @@ export const getBookings = async () => {
         .order('created_at', { ascending: false });
         
       if (error) throw error;
-      return data || [];
+      
+      const now = new Date().getTime();
+      const expiredIds: string[] = [];
+      const processedData = (data || []).map((b: any) => {
+        if (b.status === 'pending_payment') {
+          const createdTime = new Date(b.date || b.created_at || 0).getTime();
+          if (now - createdTime > 3 * 60 * 1000) {
+            b.status = 'cancelled';
+            expiredIds.push(b.id);
+          }
+        }
+        return b;
+      });
+
+      if (expiredIds.length > 0) {
+        supabase.from('bookings').update({ status: 'cancelled' }).in('id', expiredIds).then();
+      }
+
+      return processedData;
     } catch (e) {
       console.error("Lỗi lấy dữ liệu Supabase:", e);
       return [];
