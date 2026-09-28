@@ -410,7 +410,21 @@ function StaffDashboard() {
                   setShowAddModal(true);
                 } else if (status === "dirty") {
                   if (window.confirm("Phòng " + room.name + " đã dọn dẹp xong?")) {
-                    handleUpdateStatus(booking.id || booking.bookingId, "completed");
+                    const dirtyBookings = bookings.filter((b: any) => b.roomName === room.name && b.status === "checked_out_dirty");
+                    const updateAllDirty = async () => {
+                      try {
+                        const { updateBookingStatus } = await import("../../utils/db");
+                        for (const dbk of dirtyBookings) {
+                          await updateBookingStatus(dbk.id || dbk.bookingId, "completed");
+                        }
+                        alert("Đã dọn xong. Phòng sẵn sàng đón khách!");
+                        setSelectedBooking(null);
+                        loadData();
+                      } catch (e) {
+                        alert("Lỗi cập nhật trạng thái");
+                      }
+                    };
+                    updateAllDirty();
                   }
                 } else {
                   setSelectedBooking(booking);
