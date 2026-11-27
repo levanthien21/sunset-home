@@ -1,10 +1,11 @@
 import { Link } from 'react-router-dom';
-import { motion } from 'framer-motion';
+import { motion, AnimatePresence } from 'framer-motion';
 import { useState, useEffect } from 'react';
-import { PhoneCall, ChevronUp } from 'lucide-react';
+import { PhoneCall, ChevronUp, Clock, X } from 'lucide-react';
 
 export default function LandingPage() {
   const [branches, setBranches] = useState<any[]>([]);
+  const [comingSoonBranch, setComingSoonBranch] = useState<any | null>(null);
 
   useEffect(() => {
     const load = async () => {
@@ -14,8 +15,8 @@ export default function LandingPage() {
         setBranches(data);
       } else {
         setBranches([
-          { id: 1, name: 'Chi nhánh 1 (Bến Lức)', address: 'Số 06 Block A3 Ehome Waterpoint', img: 'https://images.unsplash.com/photo-1554995207-c18c203602cb?auto=format&fit=crop&w=800&q=80' },
-          { id: 2, name: 'Chi nhánh 2 (Hậu Nghĩa)', address: 'Số A3 Kdc young town Hậu Nghĩa', img: 'https://images.unsplash.com/photo-1520250497591-112f2f40a3f4?auto=format&fit=crop&w=800&q=80' }
+          { id: 1, name: 'Chi nhánh 1 (Bến Lức)', address: 'Số 06 Block A3 Ehome Waterpoint', img: 'https://images.unsplash.com/photo-1554995207-c18c203602cb?auto=format&fit=crop&w=800&q=80', has_rooms: true },
+          { id: 2, name: 'Chi nhánh 2 (Hậu Nghĩa)', address: 'Số A3 Kdc young town Hậu Nghĩa', img: 'https://images.unsplash.com/photo-1520250497591-112f2f40a3f4?auto=format&fit=crop&w=800&q=80', has_rooms: false }
         ]);
       }
     };
@@ -107,15 +108,26 @@ export default function LandingPage() {
             transition={{ duration: 0.8, delay: 0.9 }}
             className="flex flex-col sm:flex-row items-center justify-center gap-5 w-full"
           >
-            {branches.map((branch) => (
-              <Link 
-                key={branch.id}
-                to={`/booking?branch=${branch.id}`}
-                className="w-full sm:w-auto px-10 py-4 rounded-full bg-white/10 backdrop-blur-md border border-white/30 text-white text-[11px] uppercase tracking-[0.25em] font-bold hover:bg-white hover:text-[#1C1A17] transition-all duration-300 shadow-[0_0_15px_rgba(255,255,255,0.2)] hover:shadow-[0_0_35px_rgba(255,255,255,0.6)] hover:-translate-y-1 hover:scale-105 animate-[pulse_3s_infinite] hover:animate-none flex justify-center items-center"
-              >
-                {branch.name}
-              </Link>
-            ))}
+            {branches.map((branch) =>
+              branch.has_rooms ? (
+                <Link
+                  key={branch.id}
+                  to={`/booking?branch=${branch.id}`}
+                  className="w-full sm:w-auto px-10 py-4 rounded-full bg-white/10 backdrop-blur-md border border-white/30 text-white text-[11px] uppercase tracking-[0.25em] font-bold hover:bg-white hover:text-[#1C1A17] transition-all duration-300 shadow-[0_0_15px_rgba(255,255,255,0.2)] hover:shadow-[0_0_35px_rgba(255,255,255,0.6)] hover:-translate-y-1 hover:scale-105 animate-[pulse_3s_infinite] hover:animate-none flex justify-center items-center"
+                >
+                  {branch.name}
+                </Link>
+              ) : (
+                <button
+                  key={branch.id}
+                  type="button"
+                  onClick={() => setComingSoonBranch(branch)}
+                  className="w-full sm:w-auto px-10 py-4 rounded-full bg-white/10 backdrop-blur-md border border-white/30 text-white text-[11px] uppercase tracking-[0.25em] font-bold hover:bg-white hover:text-[#1C1A17] transition-all duration-300 shadow-[0_0_15px_rgba(255,255,255,0.2)] hover:shadow-[0_0_35px_rgba(255,255,255,0.6)] hover:-translate-y-1 hover:scale-105 animate-[pulse_3s_infinite] hover:animate-none flex justify-center items-center cursor-pointer"
+                >
+                  {branch.name}
+                </button>
+              )
+            )}
           </motion.div>
         </div>
       </section>
@@ -227,6 +239,55 @@ export default function LandingPage() {
           </div>
         </div>
       </section>
+
+      {/* Coming Soon Modal */}
+      <AnimatePresence>
+        {comingSoonBranch && (
+          <motion.div
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            onClick={() => setComingSoonBranch(null)}
+            className="fixed inset-0 z-50 bg-black/60 backdrop-blur-sm flex items-center justify-center p-4"
+          >
+            <motion.div
+              initial={{ opacity: 0, scale: 0.95, y: 12 }}
+              animate={{ opacity: 1, scale: 1, y: 0 }}
+              exit={{ opacity: 0, scale: 0.95, y: 12 }}
+              onClick={(e) => e.stopPropagation()}
+              className="bg-white rounded-3xl max-w-md w-full p-7 text-center shadow-2xl relative border border-stone-100"
+            >
+              <button
+                type="button"
+                onClick={() => setComingSoonBranch(null)}
+                className="absolute top-4 right-4 p-2 rounded-full text-stone-400 hover:text-stone-700 hover:bg-stone-100 transition-colors"
+                aria-label="Đóng"
+              >
+                <X className="w-5 h-5" />
+              </button>
+              <div className="w-14 h-14 mx-auto mb-4 rounded-full bg-[#FCF9F2] border border-[#F5EDD6] flex items-center justify-center text-[#B8860B]">
+                <Clock className="w-7 h-7" />
+              </div>
+              <span className="inline-block text-[10px] font-bold uppercase tracking-[0.25em] px-3 py-1 rounded-full bg-stone-900 text-white mb-3">
+                Sắp ra mắt
+              </span>
+              <h3 className="text-xl font-serif font-bold text-[#1C1A17] mb-2">
+                {comingSoonBranch.name}
+              </h3>
+              <p className="text-sm text-stone-500 leading-relaxed mb-6">
+                Chi nhánh này hiện đang trong quá trình hoàn thiện và sẽ sớm đi vào hoạt động. Quý khách vui lòng chọn chi nhánh khác đang mở bán nhé!
+              </p>
+              <button
+                type="button"
+                onClick={() => setComingSoonBranch(null)}
+                className="w-full py-3 rounded-xl bg-[#1C1A17] text-white text-xs font-bold uppercase tracking-widest hover:bg-[#B8860B] transition-colors"
+              >
+                Đã hiểu
+              </button>
+            </motion.div>
+          </motion.div>
+        )}
+      </AnimatePresence>
 
     </motion.div>
   );

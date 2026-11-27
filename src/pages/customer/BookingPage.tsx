@@ -53,17 +53,12 @@ export default function BookingPage() {
   const [existingBookings, setExistingBookings] = useState<any[]>([]);
 
   useEffect(() => {
-    // Read branch from URL if present
+    // Read date from URL if present
     const params = new URLSearchParams(window.location.search);
-    const branchParam = params.get('branch');
     const dateParam = params.get('date');
     
     if (dateParam) {
       setBookingDate(dateParam);
-    }
-    if (branchParam) {
-      setBranch(parseInt(branchParam));
-      setStep(2);
     }
   }, []);
 
@@ -91,6 +86,19 @@ export default function BookingPage() {
         
         if (dbBranches && dbBranches.length > 0) {
           setBranches(dbBranches);
+          const params = new URLSearchParams(window.location.search);
+          const branchParam = params.get('branch');
+          if (branchParam) {
+            const parsedId = parseInt(branchParam);
+            const targetBranch = dbBranches.find((b: any) => b.id === parsedId);
+            if (targetBranch && targetBranch.has_rooms) {
+              setBranch(parsedId);
+              setStep(2);
+            } else {
+              setBranch(null);
+              setStep(1);
+            }
+          }
         }
         
         if (dbRooms && dbRooms.length > 0) {
@@ -152,6 +160,10 @@ export default function BookingPage() {
   const isStep3Valid = name.trim().length > 2 && isPhoneValid && isEmailValid && isCccdValid && cccdDate && dob;
 
   const handlePaymentSubmit = async () => {
+    if (!selectedBranchDetails?.has_rooms) {
+      alert('Chi nhánh này hiện đang ở trạng thái Sắp ra mắt và chưa mở đặt phòng.');
+      return;
+    }
     setIsProcessing(true);
     
     try {
