@@ -43,6 +43,7 @@ export default function BookingPage() {
   
   const [bookingId, setBookingId] = useState('');
   const [isProcessing, setIsProcessing] = useState(false);
+  const [agreedToPolicies, setAgreedToPolicies] = useState(false);
   
   // Data Logic
   const filteredRooms = rooms.filter(r => r.branchId === branch && r.status !== 'maintenance');
@@ -162,6 +163,10 @@ export default function BookingPage() {
   const handlePaymentSubmit = async () => {
     if (!selectedBranchDetails?.has_rooms) {
       alert('Chi nhánh này hiện đang ở trạng thái Sắp ra mắt và chưa mở đặt phòng.');
+      return;
+    }
+    if (!agreedToPolicies) {
+      alert('Vui lòng xác nhận đồng ý với Chính sách bảo mật và Điều khoản đặt phòng trước khi thanh toán.');
       return;
     }
     setIsProcessing(true);
@@ -938,11 +943,41 @@ export default function BookingPage() {
                       </div>
                     )}
 
+                    <label className="flex items-start gap-3 mb-5 cursor-pointer select-none group">
+                      <input
+                        type="checkbox"
+                        checked={agreedToPolicies}
+                        onChange={(e) => setAgreedToPolicies(e.target.checked)}
+                        className="mt-0.5 w-4 h-4 rounded border-stone-600 bg-stone-800 text-yellow-600 focus:ring-yellow-500 focus:ring-offset-0 shrink-0 cursor-pointer accent-yellow-600"
+                      />
+                      <span className="text-xs text-stone-300 leading-relaxed">
+                        Tôi đã đọc và đồng ý với{' '}
+                        <a
+                          href="/policies#bao-mat"
+                          target="_blank"
+                          rel="noreferrer"
+                          className="text-yellow-500 hover:text-yellow-400 underline underline-offset-2"
+                        >
+                          Chính sách bảo mật thông tin
+                        </a>{' '}
+                        và{' '}
+                        <a
+                          href="/policies#hoan-huy"
+                          target="_blank"
+                          rel="noreferrer"
+                          className="text-yellow-500 hover:text-yellow-400 underline underline-offset-2"
+                        >
+                          Điều khoản &amp; Chính sách đặt phòng
+                        </a>{' '}
+                        của Sunset Homestay.
+                      </span>
+                    </label>
+
                     <button
                       onClick={handlePaymentSubmit}
-                      disabled={!isStep2Valid || !isStep3Valid || isProcessing}
+                      disabled={!isStep2Valid || !isStep3Valid || !agreedToPolicies || isProcessing}
                       className={`w-full py-4 rounded-xl font-bold flex items-center justify-center transition-all ${
-                        isStep2Valid && isStep3Valid && !isProcessing ? 'bg-[#132A3E] text-white hover:bg-black shadow-lg shadow-[#132A3E]/30' : 'bg-stone-800 text-stone-600 cursor-not-allowed'
+                        isStep2Valid && isStep3Valid && agreedToPolicies && !isProcessing ? 'bg-[#132A3E] text-white hover:bg-black shadow-lg shadow-[#132A3E]/30' : 'bg-stone-800 text-stone-600 cursor-not-allowed'
                       }`}
                     >
                       {isProcessing ? (
@@ -951,9 +986,11 @@ export default function BookingPage() {
                         "Thanh toán bằng mã QR"
                       )}
                     </button>
-                    {(!isStep2Valid || !isStep3Valid) && (
+                    {(!isStep2Valid || !isStep3Valid) ? (
                       <p className="text-xs text-center text-stone-500 mt-3">* Vui lòng hoàn thiện các thông tin bên trái</p>
-                    )}
+                    ) : !agreedToPolicies ? (
+                      <p className="text-xs text-center text-amber-400/90 mt-3">* Vui lòng tích chọn đồng ý với Chính sách &amp; Điều khoản</p>
+                    ) : null}
                   </div>
                 </div>
               </div>

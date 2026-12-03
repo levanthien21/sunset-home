@@ -87,11 +87,21 @@ function Navbar() {
 }
 
 function ScrollToTop() {
-  const { pathname } = useLocation();
+  const { pathname, hash } = useLocation();
 
   useEffect(() => {
+    if (hash) {
+      const id = hash.replace('#', '');
+      const timer = setTimeout(() => {
+        const el = document.getElementById(id);
+        if (el) {
+          el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }
+      }, 150);
+      return () => clearTimeout(timer);
+    }
     window.scrollTo(0, 0);
-  }, [pathname]);
+  }, [pathname, hash]);
 
   return null;
 }
@@ -119,8 +129,8 @@ export default function CustomerApp() {
       <footer className="bg-[#1C1A17] text-white pt-16 md:pt-24 pb-8 md:pb-12 border-t border-[#1C1A17]">
         <div className="max-w-7xl mx-auto px-6 lg:px-12 grid grid-cols-1 md:grid-cols-12 gap-10 md:gap-12">
           
-          {/* Brand - 5 cols on desktop */}
-          <div className="md:col-span-5">
+          {/* Brand - 4 cols on desktop */}
+          <div className="md:col-span-4">
             <div className="flex flex-col items-start md:items-center w-fit mb-6">
               <h3 className="text-xl md:text-2xl font-serif tracking-[0.25em] uppercase text-white">Sunset</h3>
               <p className="text-[9px] md:text-[10px] uppercase tracking-[0.35em] text-white/50 mt-1 ml-1">Homestay</p>
@@ -130,18 +140,30 @@ export default function CustomerApp() {
             </p>
           </div>
           
-          {/* Khám Phá - 3 cols on desktop */}
-          <div className="md:col-span-3">
+          {/* Khám Phá - 2 cols on desktop */}
+          <div className="md:col-span-2">
             <h4 className="font-bold mb-5 text-[10px] md:text-xs tracking-widest uppercase text-white/40">Khám Phá</h4>
             <ul className="space-y-3 text-white/70 text-xs md:text-sm font-medium">
               <li><Link to="/" className="hover:text-[#B8860B] transition-colors">Trang chủ</Link></li>
               <li><Link to="/booking" className="hover:text-[#B8860B] transition-colors">Hệ thống phòng</Link></li>
-              <li><Link to="/policies" className="hover:text-[#B8860B] transition-colors">Quy định chung</Link></li>
+              <li><Link to="/policies#quy-dinh" className="hover:text-[#B8860B] transition-colors">Quy định chung</Link></li>
             </ul>
           </div>
 
-          {/* Liên Hệ - 4 cols on desktop */}
-          <div className="md:col-span-4">
+          {/* Chính Sách - 3 cols on desktop */}
+          <div className="md:col-span-3">
+            <h4 className="font-bold mb-5 text-[10px] md:text-xs tracking-widest uppercase text-white/40">Chính Sách</h4>
+            <ul className="space-y-3 text-white/70 text-xs md:text-sm font-light">
+              <li><Link to="/policies#huong-dan" className="hover:text-[#B8860B] transition-colors">Hướng dẫn đặt phòng</Link></li>
+              <li><Link to="/policies#thanh-toan" className="hover:text-[#B8860B] transition-colors">Chính sách thanh toán</Link></li>
+              <li><Link to="/policies#hoan-huy" className="hover:text-[#B8860B] transition-colors">Chính sách đổi lịch &amp; hoàn hủy</Link></li>
+              <li><Link to="/policies#bao-mat" className="hover:text-[#B8860B] transition-colors">Chính sách bảo mật thông tin</Link></li>
+              <li><Link to="/policies#khieu-nai" className="hover:text-[#B8860B] transition-colors">Giải quyết khiếu nại</Link></li>
+            </ul>
+          </div>
+
+          {/* Liên Hệ - 3 cols on desktop */}
+          <div className="md:col-span-3">
             <h4 className="font-bold mb-5 text-[10px] md:text-xs tracking-widest uppercase text-white/40">Liên Hệ</h4>
             <ul className="space-y-3 text-white/70 text-xs md:text-sm font-light">
               <li className="flex items-start">
@@ -150,7 +172,7 @@ export default function CustomerApp() {
               </li>
               <li className="flex items-start">
                 <span className="w-16 flex-shrink-0 font-medium text-white/40">Email:</span>
-                <a href="mailto:sunsethomestay2026@gmail.com" className="hover:text-[#B8860B] transition-colors">sunsethomestay2026@gmail.com</a>
+                <a href="mailto:sunsethomestay2026@gmail.com" className="hover:text-[#B8860B] transition-colors break-all">sunsethomestay2026@gmail.com</a>
               </li>
               <li className="flex items-start">
                 <span className="w-16 flex-shrink-0 font-medium text-white/40">Zalo:</span>
