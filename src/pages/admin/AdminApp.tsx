@@ -38,23 +38,31 @@ function AdminDashboard() {
 
   const handleSaveBranch = async (e: React.FormEvent) => {
     e.preventDefault();
-    const { addBranch, updateBranch } = await import('../../utils/db');
-    if (editingBranch.id) {
-      await updateBranch(editingBranch.id, {
-        name: editingBranch.name,
-        address: editingBranch.address,
-        has_rooms: editingBranch.has_rooms
-      });
-    } else {
-      await addBranch({
-        name: editingBranch.name,
-        address: editingBranch.address,
-        has_rooms: editingBranch.has_rooms,
-        img: 'https://images.unsplash.com/photo-1554995207-c18c203602cb?auto=format&fit=crop&w=800&q=80'
-      });
+    try {
+      const { addBranch, updateBranch } = await import('../../utils/db');
+      const enableWeekendSurcharge = editingBranch.enable_weekend_surcharge !== false;
+      if (editingBranch.id) {
+        await updateBranch(editingBranch.id, {
+          name: editingBranch.name,
+          address: editingBranch.address,
+          has_rooms: editingBranch.has_rooms,
+          enable_weekend_surcharge: enableWeekendSurcharge
+        });
+      } else {
+        await addBranch({
+          name: editingBranch.name,
+          address: editingBranch.address,
+          has_rooms: editingBranch.has_rooms,
+          enable_weekend_surcharge: enableWeekendSurcharge,
+          img: 'https://images.unsplash.com/photo-1554995207-c18c203602cb?auto=format&fit=crop&w=800&q=80'
+        });
+      }
+      await refreshData();
+      setIsBranchModalOpen(false);
+    } catch (err) {
+      console.error(err);
+      alert("Lỗi lưu thông tin cơ sở. Nếu bạn vừa cập nhật tính năng mới, vui lòng chạy câu lệnh SQL bổ sung cột enable_weekend_surcharge trên Supabase trước.");
     }
-    await refreshData();
-    setIsBranchModalOpen(false);
   };
 
   const handleDeleteBranch = async (branchId: number) => {
@@ -213,7 +221,7 @@ function AdminDashboard() {
         <div className="bg-white p-8 rounded-sm shadow-sm border border-gray-100">
           <h2 className="text-xl font-serif text-gray-900 mb-6 flex justify-between items-center">
             <span>Quản lý Cơ sở (Chi nhánh) {branches.length === 0 && <span className="text-xs text-red-500 ml-2">Chưa có dữ liệu cơ sở. Hãy chạy SQL!</span>}</span>
-            <button onClick={() => { setEditingBranch({ name: '', address: '', has_rooms: true }); setIsBranchModalOpen(true); }} className="bg-yellow-600 text-white px-4 py-2 rounded-sm text-sm font-bold flex items-center hover:bg-yellow-700">
+            <button onClick={() => { setEditingBranch({ name: '', address: '', has_rooms: true, enable_weekend_surcharge: true }); setIsBranchModalOpen(true); }} className="bg-yellow-600 text-white px-4 py-2 rounded-sm text-sm font-bold flex items-center hover:bg-yellow-700">
               <Plus size={16} className="mr-2" /> Thêm Cơ sở
             </button>
           </h2>
@@ -246,6 +254,9 @@ function AdminDashboard() {
                   <p className="text-sm text-gray-500 mt-1">{branch.address}</p>
                   <p className="text-xs font-semibold mt-2 text-yellow-600 uppercase tracking-wider">
                     Trạng thái: {branch.has_rooms ? 'Đang hoạt động' : 'Sắp ra mắt'}
+                  </p>
+                  <p className={`text-xs font-semibold mt-1 ${branch.enable_weekend_surcharge === false ? 'text-green-600' : 'text-gray-500'}`}>
+                    Phụ thu T7, CN &amp; Lễ, Tết: {branch.enable_weekend_surcharge === false ? 'Không phụ thu' : 'Có (+50.000đ)'}
                   </p>
                 </div>
               </div>
@@ -350,6 +361,17 @@ function AdminDashboard() {
                 <select value={editingBranch?.has_rooms ? 'true' : 'false'} onChange={e => setEditingBranch({...editingBranch, has_rooms: e.target.value === 'true'})} className="w-full border border-gray-300 p-2 rounded-sm">
                   <option value="true">Đang hoạt động</option>
                   <option value="false">Sắp ra mắt</option>
+                </select>
+              </div>
+              <div>
+                <label className="block text-sm font-bold mb-1">Phụ thu Thứ 7, Chủ nhật, Lễ &amp; Tết</label>
+                <select
+                  value={editingBranch?.enable_weekend_surcharge === false ? 'false' : 'true'}
+                  onChange={e => setEditingBranch({...editingBranch, enable_weekend_surcharge: e.target.value === 'true'})}
+                  className="w-full border border-gray-300 p-2 rounded-sm"
+                >
+                  <option value="true">Có phụ thu (+50.000đ)</option>
+                  <option value="false">Không phụ thu Thứ 7, CN, Lễ, Tết</option>
                 </select>
               </div>
               <div className="flex justify-end pt-4">

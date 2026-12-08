@@ -126,8 +126,10 @@ export default function BookingPage() {
     
     const base = selectedComboDetails.price;
     let weekend = 0;
-    if (bookingDate) {
-      const d = new Date(bookingDate);
+    const isWeekendSurchargeEnabled = selectedBranchDetails?.enable_weekend_surcharge !== false;
+    if (bookingDate && isWeekendSurchargeEnabled) {
+      const [y, m, day] = bookingDate.split('-').map(Number);
+      const d = new Date(y, m - 1, day);
       if (d.getDay() === 0 || d.getDay() === 6) weekend = 50000;
     }
     const extraH = extraHours * selectedRoomDetails.extraHourPrice;
@@ -140,7 +142,7 @@ export default function BookingPage() {
       guestSurcharge: extraG,
       totalPrice: base + weekend + extraH + extraG
     };
-  }, [bookingDate, extraHours, guests, selectedRoomDetails, selectedComboDetails]);
+  }, [bookingDate, extraHours, guests, selectedRoomDetails, selectedComboDetails, selectedBranchDetails]);
 
   // Luôn luôn thanh toán 100%
   const amountToPay = totalPrice;

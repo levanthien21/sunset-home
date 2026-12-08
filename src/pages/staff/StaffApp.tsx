@@ -8,6 +8,7 @@ function StaffDashboard() {
   const [bookings, setBookings] = useState<any[]>([]);
   const [holds, setHolds] = useState<any[]>([]);
   const [roomsList, setRoomsList] = useState<any[]>([]);
+  const [branchesList, setBranchesList] = useState<any[]>([]);
   const [selectedBooking, setSelectedBooking] = useState<any | null>(null);
   const [selectedDate, setSelectedDate] = useState<string>(new Date().toLocaleDateString("en-CA"));
   
@@ -31,9 +32,10 @@ function StaffDashboard() {
   const [addonForm, setAddonForm] = useState({ name: "", price: 0 });
 
   const loadData = async () => {
-    const { getBookings, getRooms, getBookingHolds } = await import("../../utils/db");
+    const { getBookings, getRooms, getBookingHolds, getBranches } = await import("../../utils/db");
     setBookings(await getBookings());
     setHolds(await getBookingHolds());
+    setBranchesList(await getBranches());
     const rawRooms = await getRooms();
     const formattedRooms = rawRooms.map((r: any) => ({
       ...r,
@@ -58,10 +60,13 @@ function StaffDashboard() {
         const comboPrice = combo.price || 0;
         const extraHoursPrice = (manualForm.extraHours || 0) * (selectedRoom.extra_hour_price || selectedRoom.extraHourPrice || 50000);
         
-        // Phụ thu cuối tuần
+        // Phụ thu cuối tuần (theo cấu hình của từng chi nhánh)
+        const roomBranch = branchesList.find((b: any) => b.id === selectedRoom.branch_id);
+        const isWeekendSurchargeEnabled = roomBranch?.enable_weekend_surcharge !== false;
         let weekendSurcharge = 0;
-        if (manualForm.bookingDate) {
-          const d = new Date(manualForm.bookingDate);
+        if (manualForm.bookingDate && isWeekendSurchargeEnabled) {
+          const [y, m, day] = manualForm.bookingDate.split("-").map(Number);
+          const d = new Date(y, m - 1, day);
           if (d.getDay() === 0 || d.getDay() === 6) {
             weekendSurcharge = 50000;
           }
@@ -74,7 +79,7 @@ function StaffDashboard() {
         }));
       }
     }
-  }, [manualForm.roomName, manualForm.selectedComboIndex, manualForm.extraHours, manualForm.bookingDate, roomsList]);
+  }, [manualForm.roomName, manualForm.selectedComboIndex, manualForm.extraHours, manualForm.bookingDate, roomsList, branchesList]);
 
   const handleUpdateStatus = async (id: string, newStatus: string) => {
     try {

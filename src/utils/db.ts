@@ -198,6 +198,7 @@ export const updateBranch = async (branchId: number, updateData: any) => {
     if (error) throw error;
   } catch (e) {
     console.error("Lỗi cập nhật chi nhánh:", e);
+    throw e;
   }
 };
 
