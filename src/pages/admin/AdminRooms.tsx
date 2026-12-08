@@ -25,6 +25,7 @@ export default function AdminRooms() {
       await updateRoom(editingRoom.id, {
         name: editingRoom.name,
         extra_hour_price: editingRoom.extra_hour_price,
+        no_weekend_surcharge: Boolean(editingRoom.no_weekend_surcharge),
         combos: editingRoom.combos,
         status: editingRoom.status
       });
@@ -60,7 +61,14 @@ export default function AdminRooms() {
                     <DoorOpen className="w-5 h-5" />
                   </div>
                   <div>
-                    <h3 className="text-xl font-bold text-gray-900">{room.name}</h3>
+                    <div className="flex items-center flex-wrap gap-2">
+                      <h3 className="text-xl font-bold text-gray-900">{room.name}</h3>
+                      {room.no_weekend_surcharge && (
+                        <span className="text-[10px] font-bold uppercase tracking-wider bg-green-100 text-green-700 px-2 py-0.5 rounded-full">
+                          Không phụ thu T7, CN, Lễ, Tết
+                        </span>
+                      )}
+                    </div>
                     <p className="text-xs text-gray-500 uppercase font-bold tracking-wider">{room.branch_id === 1 ? "Chi nhánh Bến Lức" : "Chi nhánh Hậu Nghĩa"}</p>
                   </div>
                 </div>
@@ -146,6 +154,21 @@ export default function AdminRooms() {
                     </div>
                   </label>
                   <p className="text-xs text-gray-500 mt-2">Khi bật chế độ bảo trì, lễ tân và khách hàng sẽ không thể đặt phòng này.</p>
+                </div>
+
+                <div className="mb-4 p-4 bg-gray-50 rounded-lg border border-gray-200">
+                  <label className="flex items-center gap-3 cursor-pointer select-none">
+                    <input
+                      type="checkbox"
+                      checked={Boolean(editingRoom.no_weekend_surcharge)}
+                      onChange={(e) => setEditingRoom({...editingRoom, no_weekend_surcharge: e.target.checked})}
+                      className="w-5 h-5 accent-yellow-600 rounded cursor-pointer shrink-0"
+                    />
+                    <div>
+                      <div className="text-sm font-bold text-gray-800">Không phụ thu Thứ 7, Chủ nhật, Lễ &amp; Tết</div>
+                      <p className="text-xs text-gray-500 mt-0.5">Khi chọn mục này, phòng sẽ không cộng thêm phụ thu 50.000đ vào cuối tuần, ngày lễ và Tết.</p>
+                    </div>
+                  </label>
                 </div>
 <div>
                   <div className="flex justify-between items-center mb-4">
